@@ -65,6 +65,19 @@ describe('formatSessionInputSummaryLabel', () => {
     expect(label.subtitle).toMatch(/0 files/u);
   });
 
+  it('uses Turkish history copy and preserves template placeholders', () => {
+    expect(sessionHistoryText('actions', 'tr_TR.UTF-8')).toBe('Geçmiş işlemini seçin');
+    expect(
+      sessionMutationTemplate(
+        'sessionMutation.confirm.fileCounts',
+        { ready: 2, skipped: 1 },
+        'tr-TR',
+      ),
+    ).toBe('2 hazır · 1 atlandı');
+    expect(sessionHistoryText('actions', 'en-US')).toBe('Choose history action');
+    expect(sessionHistoryText('actions', 'de-DE')).toBe('Choose history action');
+  });
+
   it('uses Chinese Session history copy and formatting for a Chinese locale', () => {
     const label = formatSessionInputSummaryLabel(makeSummary(), {
       nowMs: NOW_MS,

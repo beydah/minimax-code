@@ -3,14 +3,16 @@ import {
   type RuntimeTranslationKey,
   type RuntimeTranslations,
 } from './en.js';
+import { TR_RUNTIME_TRANSLATIONS } from './tr.js';
 import { ZH_HANS_RUNTIME_TRANSLATIONS } from './zh-Hans.js';
 
-type RuntimeLocale = 'en' | 'zh-Hans';
+type RuntimeLocale = 'en' | 'tr' | 'zh-Hans';
 
 const DEFAULT_RUNTIME_LOCALE: RuntimeLocale = 'en';
 
 const RUNTIME_TRANSLATIONS: Readonly<Record<RuntimeLocale, RuntimeTranslations>> = {
   en: EN_RUNTIME_TRANSLATIONS,
+  tr: TR_RUNTIME_TRANSLATIONS,
   'zh-Hans': ZH_HANS_RUNTIME_TRANSLATIONS,
 };
 
@@ -26,8 +28,10 @@ export function getRuntimeLocaleLanguage(locale?: string | null): string {
   }
 }
 
-function resolveRuntimeLocale(locale?: string | null): RuntimeLocale {
-  return getRuntimeLocaleLanguage(locale) === 'zh' ? 'zh-Hans' : DEFAULT_RUNTIME_LOCALE;
+export function resolveRuntimeLocale(locale?: string | null): RuntimeLocale {
+  const language = getRuntimeLocaleLanguage(locale);
+  if (language === 'zh') return 'zh-Hans';
+  return language === 'tr' ? 'tr' : DEFAULT_RUNTIME_LOCALE;
 }
 
 export function translateRuntimeText(
