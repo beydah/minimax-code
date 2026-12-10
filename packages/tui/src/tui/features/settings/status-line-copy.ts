@@ -1,4 +1,4 @@
-import { getRuntimeLocaleLanguage } from '@mavis/shared/runtime-i18n';
+import { resolveRuntimeLocale } from '@mavis/shared/runtime-i18n';
 import type { TuiStatusLineItem } from '../../shell/status-line-items.js';
 
 const en = {
@@ -38,6 +38,25 @@ const zh: Record<keyof typeof en, string> = {
   close: 'Enter / Esc 关闭',
 };
 
+const tr: Record<keyof typeof en, string> = {
+  title: 'Durum Çubuğu',
+  search: 'Ara',
+  preview: 'Önizleme',
+  defaults: 'Varsayılanlar',
+  unavailable: 'Şu anda veri yok. Veri geldiğinde gösterilecek.',
+  empty: 'Durum çubuğu gizli',
+  noMatches: 'Eşleşen öğe yok',
+  saving: 'Kaydediliyor…',
+  failed: 'Kaydedilemedi. config.yaml sözdizimini ve izinlerini kontrol edin. Önceki ayarlar korundu.',
+  locked: 'build-mode yalnızca başlangıçta okunur. Değiştirmek için config.yaml dosyasını düzenleyip yeniden başlatın.',
+  help: 'Boşluk seçimi değiştir · ←/→ sırala · Enter kaydet · Esc iptal',
+  compactHelp: 'Boşluk · ←→ · Enter · Esc',
+  reset: 'Ctrl+R varsayılanları geri yükler · Aramak için yazın',
+  filtered: 'Sıralamadan önce aramayı temizleyin',
+  custom: 'Kaydedilen komutu kullanır. Komut kayıttan sonra başlatılır ve önizleme sırasında çalıştırılmaz.',
+  close: 'Enter / Esc kapat',
+};
+
 const descriptions: Record<Exclude<TuiStatusLineItem, 'build-mode'>, readonly [string, string]> = {
   'current-dir': ['Current working directory', '当前工作目录'],
   'session-title': ['Current session title', '当前会话标题'],
@@ -59,19 +78,34 @@ const descriptions: Record<Exclude<TuiStatusLineItem, 'build-mode'>, readonly [s
   'custom-command': ['Configured custom command output', '已配置的自定义命令输出'],
 };
 
-function isChinese(locale?: string): boolean {
-  return (
-    getRuntimeLocaleLanguage(locale ?? Intl.DateTimeFormat().resolvedOptions().locale) === 'zh'
-  );
-}
+const turkishDescriptions: Record<Exclude<TuiStatusLineItem, 'build-mode'>, string> = {
+  'current-dir': 'Geçerli çalışma dizini',
+  'session-title': 'Geçerli oturum başlığı',
+  'git-branch': 'Geçerli Git dalı',
+  'review-link': 'Geçerli dalın PR / MR bağlantısı (şimdilik yalnızca dahili kullanım)',
+  'plan-mode': 'Plan modu',
+  'approval-mode': 'Geçerli izin modu',
+  'model-with-reasoning': 'Model ve akıl yürütme ayarı',
+  model: 'Model adı',
+  'context-window': 'Bağlam penceresi kapasitesi',
+  subagent: 'Alt ajan kimliği',
+  'token-quota': 'Hesabın token kotası',
+  'cache-read-ratio': 'Oturumun önbellekten okuma oranı',
+  'context-remaining': 'Kalan bağlam kapasitesi',
+  'context-meter': 'Kalan bağlam göstergesi',
+  'custom-command': 'Yapılandırılmış özel komutun çıktısı',
+};
 
 export function statusLineText(key: keyof typeof en, locale?: string): string {
-  return isChinese(locale) ? zh[key] : en[key];
+  const language = resolveRuntimeLocale(locale ?? Intl.DateTimeFormat().resolvedOptions().locale);
+  return { en, tr, 'zh-Hans': zh }[language][key];
 }
 
 export function statusLineItemDescription(
   item: Exclude<TuiStatusLineItem, 'build-mode'>,
   locale?: string,
 ): string {
-  return descriptions[item][isChinese(locale) ? 1 : 0];
+  const language = resolveRuntimeLocale(locale ?? Intl.DateTimeFormat().resolvedOptions().locale);
+  if (language === 'tr') return turkishDescriptions[item];
+  return descriptions[item][language === 'zh-Hans' ? 1 : 0];
 }

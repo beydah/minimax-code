@@ -19,6 +19,14 @@ function fixture(overrides: Partial<TuiStatusLinePickerOptions> = {}) {
 }
 
 describe('status line picker', () => {
+  it('renders Turkish labels and item descriptions for a regional locale', () => {
+    const { picker } = fixture({ locale: 'tr-TR' });
+    picker.handleInput('context-window');
+    const rendered = picker.render(100).join('\n');
+    expect(rendered).toContain('Durum Çubuğu');
+    expect(rendered).toContain('Bağlam penceresi kapasitesi');
+  });
+
   it('lets an existing custom layout enable the context window capacity', async () => {
     const { picker, options } = fixture();
     picker.handleInput('context-window');
