@@ -8,6 +8,10 @@ import {
   nestedRuntimeGuardEnv,
 } from '../../src/nested-runtime-guard.js';
 import { stripRuntimeBoundaryKeysFrom } from '../../src/runtime-boundary-env.js';
+import { formatProductTime } from '../../src/product-time.js';
+import { EN_RUNTIME_TRANSLATIONS } from '../../src/runtime-i18n/en.js';
+import { TR_RUNTIME_TRANSLATIONS } from '../../src/runtime-i18n/tr.js';
+import { resolveRuntimeLocale, translateRuntimeText } from '../../src/runtime-i18n/index.js';
 
 describe('nested Runtime guard marker', () => {
   it('is stripped by the runtime boundary before a managed spawn re-injects it', () => {
@@ -55,13 +59,61 @@ describe('assertNestedRuntimeAllowed', () => {
     );
   });
 
+  it('presents the guard reason in Turkish for a Turkish runtime locale', () => {
+    expect(() => assertNestedRuntimeAllowed(nestedRuntimeGuardEnv(), 'tr-TR')).toThrow(
+      /silme koruması etkin.*delete_guard.*MiniMax Code bu oturumun içinden başlatılamıyor/u,
+    );
+  });
+
   it('allows a direct terminal start without the trusted marker', () => {
     expect(() => assertNestedRuntimeAllowed({}, 'zh-CN')).not.toThrow();
+    expect(() => assertNestedRuntimeAllowed({}, 'tr-TR')).not.toThrow();
     expect(() =>
       assertNestedRuntimeAllowed({ [NESTED_RUNTIME_DELETE_GUARD_ENV]: '  ' }, 'en-US'),
     ).not.toThrow();
     expect(() =>
       assertNestedRuntimeAllowed({ [NESTED_RUNTIME_DELETE_GUARD_ENV]: 'forged' }, 'en-US'),
     ).not.toThrow();
+  });
+});
+
+describe('Turkish runtime-i18n and product-time localization', () => {
+  it('maintains key and placeholder parity between English and Turkish runtime catalogs', () => {
+    const enKeys = Object.keys(EN_RUNTIME_TRANSLATIONS).sort();
+    const trKeys = Object.keys(TR_RUNTIME_TRANSLATIONS).sort();
+    expect(trKeys).toEqual(enKeys);
+
+    for (const key of enKeys as Array<keyof typeof EN_RUNTIME_TRANSLATIONS>) {
+      const enPlaceholders = EN_RUNTIME_TRANSLATIONS[key].match(/\{[a-zA-Z0-9_]+\}/gu) ?? [];
+      const trPlaceholders = TR_RUNTIME_TRANSLATIONS[key].match(/\{[a-zA-Z0-9_]+\}/gu) ?? [];
+      expect(trPlaceholders.sort()).toEqual(enPlaceholders.sort());
+    }
+
+    expect(resolveRuntimeLocale('tr')).toBe('tr');
+    expect(resolveRuntimeLocale('tr-TR')).toBe('tr');
+    expect(resolveRuntimeLocale('tr_TR.UTF-8')).toBe('tr');
+    expect(translateRuntimeText('tr-TR', 'plan.entry.title')).toBe('Plan Moduna Geç');
+  });
+
+  it('formats dates and relative timestamps in Turkish when locale is tr', () => {
+    const nowMs = Date.UTC(2026, 11, 14, 15, 30, 0);
+    expect(
+      formatProductTime(nowMs - 30_000, { preset: 'community-relative', nowMs, locale: 'tr-TR', timeZone: 'UTC' }),
+    ).toBe('Şimdi');
+    expect(
+      formatProductTime(nowMs - 5 * 60_000, { preset: 'community-relative', nowMs, locale: 'tr-TR', timeZone: 'UTC' }),
+    ).toBe('5dk');
+    expect(
+      formatProductTime(nowMs - 2 * 3_600_000, { preset: 'task-relative', nowMs, locale: 'tr_TR.UTF-8', timeZone: 'UTC' }),
+    ).toBe('2 sa önce');
+    expect(
+      formatProductTime(nowMs - 24 * 3_600_000, { preset: 'bunny-message-divider', nowMs, locale: 'tr', timeZone: 'UTC' }),
+    ).toBe('Dün 15:30');
+    expect(
+      formatProductTime(nowMs, { preset: 'subscription-date', nowMs, locale: 'tr-TR', timeZone: 'UTC' }),
+    ).toBe('14 Aralık 2026');
+    expect(
+      formatProductTime(nowMs, { preset: 'audit-date', nowMs, locale: 'tr-TR', timeZone: 'UTC' }),
+    ).toBe('14.12.2026');
   });
 });

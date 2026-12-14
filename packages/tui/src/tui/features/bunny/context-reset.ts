@@ -1,4 +1,4 @@
-import { getRuntimeLocaleLanguage } from '@mavis/shared/runtime-i18n';
+import { resolveRuntimeLocale } from '@mavis/shared/runtime-i18n';
 
 import type { TuiInspectionPort } from '../../../runtime/port.js';
 import type { TuiCommandContribution, TuiCommandHandler } from '../../commands/catalog.js';
@@ -19,6 +19,14 @@ const ZH_HANS_BUNNY_CONTEXT_RESET_COPY: Readonly<Record<BunnyContextResetCopyKey
   writeFailed: '无法开始新对话。请检查磁盘空间、文件权限及占用情况。',
 };
 
+const TR_BUNNY_CONTEXT_RESET_COPY: Readonly<Record<BunnyContextResetCopyKey, string>> = {
+  commandDescription: 'Yeni bir konuşma başlat',
+  divider: 'Yeni sohbet',
+  newHint: 'Bunny ile yeni bir sohbet başlatmak için /new-bunny yazın',
+  writeFailed:
+    'Yeni sohbet başlatılamadı. Disk alanını, dosya izinlerini ve dosyanın kullanımda olup olmadığını kontrol edin.',
+};
+
 function systemLocale(): string {
   try {
     return Intl.DateTimeFormat().resolvedOptions().locale;
@@ -35,9 +43,11 @@ export function bunnyContextResetText(
   key: BunnyContextResetCopyKey,
   locale = systemLocale(),
 ): string {
-  return getRuntimeLocaleLanguage(locale) === 'zh'
-    ? ZH_HANS_BUNNY_CONTEXT_RESET_COPY[key]
-    : BUNNY_CONTEXT_RESET_COPY[key];
+  return {
+    en: BUNNY_CONTEXT_RESET_COPY,
+    tr: TR_BUNNY_CONTEXT_RESET_COPY,
+    'zh-Hans': ZH_HANS_BUNNY_CONTEXT_RESET_COPY,
+  }[resolveRuntimeLocale(locale)][key];
 }
 
 /** `requestCompaction` reason the runtime reads as a user context reset of Bunny's main conversation. */

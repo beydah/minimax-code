@@ -1,8 +1,8 @@
+import { resolveRuntimeLocale } from '@mavis/shared/runtime-i18n';
 import type { ChannelPlatform } from './route-api.js';
 import { LocalChannelRootlessError } from './rootless-route-resolver.js';
 import { imLogger as logger } from '../common/im-logger.js';
 import { resolveLocalRuntimeLocale } from '../runtime/locale.js';
-import { isChineseLocale } from '../utils/locale.js';
 
 /** Internal identifiers for a V2 IM Connection route; never a legacy Binding. */
 export interface LocalImRouteMetadata {
@@ -34,6 +34,8 @@ const channelRouteAgentGoneZH =
   '你绑定的 Agent 已被删除或绑定已失效，无法继续对话。请在 App 中重新绑定后再试。';
 const channelRouteAgentGoneEN =
   'The Agent bound to this chat has been deleted or the binding is stale. Please rebind it in the App and try again.';
+const channelRouteAgentGoneTR =
+  'Bu sohbete bağlı ajan silinmiş veya bağlantı geçerliliğini yitirmiş. Lütfen uygulamada yeniden bağlayıp tekrar deneyin.';
 const channelRouteSessionGoneZH = '当前绑定的会话已失效。请在 App 中重新绑定后再试。';
 const channelRouteSessionGoneEN =
   'The bound conversation is no longer valid. Please rebind it in the App and try again.';
@@ -43,17 +45,24 @@ const channelRouteGenericEN =
 const channelImSessionDeletedZH = '当前绑定的会话已删除，请发送 /new 创建新会话后继续。';
 const channelImSessionDeletedEN =
   'This conversation has been deleted. Send /new to start a new conversation and continue.';
+const channelImSessionDeletedTR =
+  'Bu konuşma silindi. Yeni bir konuşma başlatıp devam etmek için /new gönderin.';
 const channelImNewCreatedZH = '已创建新会话，请继续发送消息。';
 const channelImNewCreatedEN = 'A new conversation has been created. Send a message to continue.';
+const channelImNewCreatedTR = 'Yeni bir konuşma oluşturuldu. Devam etmek için bir mesaj gönderin.';
 
 /** Maps a LocalChannelRootlessError code to the localized receipt text. */
 export function channelRouteBrokenReceiptText(platform: string, code: string): string {
-  const chineseLocale = isChineseLocale(resolveLocalRuntimeLocale());
+  const runtimeLocale = resolveRuntimeLocale(resolveLocalRuntimeLocale());
   if (code === 'CHANNEL_IM_AGENT_UNAVAILABLE') {
-    return chineseLocale ? channelRouteAgentGoneZH : channelRouteAgentGoneEN;
+    if (runtimeLocale === 'zh-Hans') return channelRouteAgentGoneZH;
+    if (runtimeLocale === 'tr') return channelRouteAgentGoneTR;
+    return channelRouteAgentGoneEN;
   }
   if (code === 'CHANNEL_IM_SESSION_DELETED') {
-    return chineseLocale ? channelImSessionDeletedZH : channelImSessionDeletedEN;
+    if (runtimeLocale === 'zh-Hans') return channelImSessionDeletedZH;
+    if (runtimeLocale === 'tr') return channelImSessionDeletedTR;
+    return channelImSessionDeletedEN;
   }
   const en = platform === 'telegram';
   switch (code) {
@@ -72,9 +81,10 @@ export function channelRouteBrokenReceiptText(platform: string, code: string): s
 }
 
 export function channelImNewCreatedReceiptText(): string {
-  return isChineseLocale(resolveLocalRuntimeLocale())
-    ? channelImNewCreatedZH
-    : channelImNewCreatedEN;
+  const runtimeLocale = resolveRuntimeLocale(resolveLocalRuntimeLocale());
+  if (runtimeLocale === 'zh-Hans') return channelImNewCreatedZH;
+  if (runtimeLocale === 'tr') return channelImNewCreatedTR;
+  return channelImNewCreatedEN;
 }
 
 export function imReceiptFromRouteError(

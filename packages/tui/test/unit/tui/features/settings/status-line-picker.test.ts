@@ -134,7 +134,7 @@ describe('status line picker', () => {
     expect(locked.options.save).not.toHaveBeenCalled();
   });
 
-  it.each(['en', 'zh-Hans'])('keeps selection and controls usable in a small viewport (%s)', (locale) => {
+  it.each(['en', 'zh-Hans', 'tr'])('keeps selection and controls usable in a small viewport (%s)', (locale) => {
     const { picker } = fixture({ locale });
     for (let index = 0; index < 12; index += 1) picker.handleInput('\x1b[B');
     const lines = picker.renderViewport(36, 10);
@@ -159,6 +159,7 @@ describe('context meter settings', () => {
   it.each([
     ['en', 'Remaining context gauge'],
     ['zh-Hans', '剩余上下文刻度条'],
+    ['tr', 'Kalan bağlam göstergesi'],
   ])('describes and saves the opt-in item in %s', async (locale, description) => {
     const { picker, options } = fixture({ locale });
     picker.handleInput('context-meter');

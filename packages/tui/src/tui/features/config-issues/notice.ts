@@ -8,10 +8,8 @@ export function formatConfigIssueNotice(
   locale?: string,
 ): string | undefined {
   if (issues.length === 0) return undefined;
-  const language =
-    getRuntimeLocaleLanguage(locale ?? Intl.DateTimeFormat().resolvedOptions().locale) === 'zh'
-      ? 'zh'
-      : 'en';
+  const lang = getRuntimeLocaleLanguage(locale ?? Intl.DateTimeFormat().resolvedOptions().locale);
+  const language = lang === 'zh' ? 'zh' : lang === 'tr' ? 'tr' : 'en';
   const notice = describeConfigNotice(issues, language, configPath ?? 'config.yaml');
   return [notice.summary, ...notice.lines.map((line) => `- ${line}`), notice.footer].join('\n');
 }
