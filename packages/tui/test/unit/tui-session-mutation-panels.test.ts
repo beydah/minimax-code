@@ -16,6 +16,17 @@ import {
   sessionMutationTemplate,
   sessionMutationText,
 } from '../../src/tui/features/session-mutation/copy.js';
+import {
+  SESSION_HISTORY_COPY,
+  SESSION_MUTATION_COPY,
+} from '../../src/tui/features/session-mutation/copy.en.js';
+import {
+  TR_SESSION_HISTORY_COPY,
+  TR_SESSION_MUTATION_COPY,
+} from '../../src/tui/features/session-mutation/copy.tr.js';
+import { COMPOSER_COPY } from '../../src/tui/features/composer/copy.en.js';
+import { TR_COMPOSER_COPY } from '../../src/tui/features/composer/copy.tr.js';
+import { formatConfigIssueNotice } from '../../src/tui/features/config-issues/notice.js';
 import { stripAnsi } from '../../src/tui/rendering/text.js';
 import type {
   TuiRewindPreview,
@@ -65,7 +76,16 @@ describe('formatSessionInputSummaryLabel', () => {
     expect(label.subtitle).toMatch(/0 files/u);
   });
 
-  it('uses Turkish history copy and preserves template placeholders', () => {
+  it('uses Turkish history copy, relative timestamps, config notice, and preserves catalog parity', () => {
+    const label = formatSessionInputSummaryLabel(makeSummary(), {
+      nowMs: NOW_MS,
+      locale: 'tr-TR',
+    });
+
+    expect(label.subtitle).toContain('2 dosya');
+    expect(label.subtitle).toContain('5dk');
+    expect(label.subtitle).toContain('asistan yanıtladı');
+    expect(formatRelativeTimestamp(0, NOW_MS, 'tr-TR')).toBe('zaman bilinmiyor');
     expect(sessionHistoryText('actions', 'tr_TR.UTF-8')).toBe('Geçmiş işlemini seçin');
     expect(
       sessionMutationTemplate(
@@ -76,6 +96,32 @@ describe('formatSessionInputSummaryLabel', () => {
     ).toBe('2 hazır · 1 atlandı');
     expect(sessionHistoryText('actions', 'en-US')).toBe('Choose history action');
     expect(sessionHistoryText('actions', 'de-DE')).toBe('Choose history action');
+
+    const notice = formatConfigIssueNotice(
+      [{ kind: 'empty', message: 'empty' }],
+      '/data/config.yaml',
+      'tr-TR',
+    );
+    expect(notice).toContain('Dosya boş; tüm ayarlar varsayılan değerleri kullanıyor');
+
+    const extractPlaceholders = (text: string) => (text.match(/\{[a-zA-Z0-9_]+\}/gu) ?? []).sort();
+    expect(Object.keys(TR_SESSION_HISTORY_COPY).sort()).toEqual(
+      Object.keys(SESSION_HISTORY_COPY).sort(),
+    );
+    expect(Object.keys(TR_SESSION_MUTATION_COPY).sort()).toEqual(
+      Object.keys(SESSION_MUTATION_COPY).sort(),
+    );
+    for (const key of Object.keys(SESSION_MUTATION_COPY) as Array<keyof typeof SESSION_MUTATION_COPY>) {
+      expect(extractPlaceholders(TR_SESSION_MUTATION_COPY[key])).toEqual(
+        extractPlaceholders(SESSION_MUTATION_COPY[key]),
+      );
+    }
+    expect(Object.keys(TR_COMPOSER_COPY).sort()).toEqual(Object.keys(COMPOSER_COPY).sort());
+    for (const key of Object.keys(COMPOSER_COPY) as Array<keyof typeof COMPOSER_COPY>) {
+      expect(extractPlaceholders(TR_COMPOSER_COPY[key])).toEqual(
+        extractPlaceholders(COMPOSER_COPY[key]),
+      );
+    }
   });
 
   it('uses Chinese Session history copy and formatting for a Chinese locale', () => {

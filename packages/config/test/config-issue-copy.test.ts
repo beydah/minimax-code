@@ -64,4 +64,34 @@ describe('config issue notice copy', () => {
       'plugins 已改用默认值：w',
     ]);
   });
+
+  it('formats lost, replaced, and fail-closed config notices in Turkish', () => {
+    const lostNotice = describeConfigNotice([missing], 'tr', PATH);
+    expect(lostNotice.title).toBe('Yapılandırma sorunu');
+    expect(lostNotice.summary).toBe(
+      'config.yaml içindeki ayarlar kayboldu. MiniMax Code varsayılan değerlerle başlatıldı.',
+    );
+    expect(lostNotice.footer).toContain(PATH);
+
+    const replacedNotice = describeConfigNotice([{ ...missing, fileInUse: true }], 'tr', PATH);
+    expect(replacedNotice.summary).toBe(
+      'config.yaml daha önce silindi; MiniMax Code sonrasında yazılan dosyayı kullanıyor.',
+    );
+    expect(replacedNotice.lines[0]).toContain('sonrasında yazılan dosya kullanılıyor');
+
+    const failClosedNotice = describeConfigNotice(
+      [
+        { kind: 'invalid_yaml', line: 4, message: 'x', failClosed: true },
+        { kind: 'invalid_section', section: 'plugins', message: 'y', failClosed: true },
+        { kind: 'invalid_section', section: 'skillEvolve', message: 'z', failClosed: true },
+      ],
+      'tr',
+      PATH,
+    );
+    expect(failClosedNotice.lines).toEqual([
+      'Dosya geçerli bir YAML değil (4. satır); tüm ayarlar varsayılan değerleri kullanıyor; eklenti engelleme listesi okunamadığı için bu kez yalnızca resmi eklentiler yüklenir',
+      'plugins okunamadı, bu kez yalnızca resmi eklentiler yüklendi (okunabilen yasaklı adlar geçerliliğini korur): y',
+      'skillEvolve geçersiz olduğundan bu kez devre dışı bırakıldı: z',
+    ]);
+  });
 });

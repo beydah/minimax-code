@@ -418,6 +418,16 @@ describe('Bunny context reset copy in the TUI', () => {
     expect(bunnyContextResetText('writeFailed', 'en')).toBe(
       'Could not start fresh. Check your disk space, file permissions and whether a file is in use.',
     );
+    expect(bunnyContextResetText('commandDescription', 'tr-TR')).toBe(
+      'Yeni bir konuşma başlat',
+    );
+    expect(bunnyContextResetText('divider', 'tr_TR.UTF-8')).toBe('Yeni sohbet');
+    expect(bunnyContextResetText('newHint', 'tr')).toBe(
+      'Bunny ile yeni bir sohbet başlatmak için /new-bunny yazın',
+    );
+    expect(bunnyContextResetText('writeFailed', 'tr-TR')).toBe(
+      'Yeni sohbet başlatılamadı. Disk alanını, dosya izinlerini ve dosyanın kullanımda olup olmadığını kontrol edin.',
+    );
   });
 });
 

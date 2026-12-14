@@ -397,9 +397,10 @@ function fitStatusSegments(segments: readonly StatusSegment[], width: number): s
 }
 
 function lightweightModeLabels(locale = Intl.DateTimeFormat().resolvedOptions().locale): string[] {
-  return getRuntimeLocaleLanguage(locale) === 'zh'
-    ? ['轻量模式', '轻量', '轻']
-    : ['Lightweight', 'Light', 'Lite'];
+  const language = getRuntimeLocaleLanguage(locale);
+  if (language === 'zh') return ['轻量模式', '轻量', '轻'];
+  if (language === 'tr') return ['Hafif Mod', 'Hafif', 'Hf'];
+  return ['Lightweight', 'Light', 'Lite'];
 }
 
 function renderSessionTitle(state: TuiShellState, maxWidth?: number): string {

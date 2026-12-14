@@ -204,7 +204,10 @@ function shouldReadWindowsBase(
 
 export function resolveRuntimeLocale(): string {
   const electron = process.env.MAVIS_ELECTRON_LOCALE?.trim();
-  if (electron === 'en' || electron === 'zh') return electron;
+  if (electron) {
+    const lang = electron.replace(/_/gu, '-').split('-')[0]?.toLowerCase();
+    if (lang === 'en' || lang === 'zh' || lang === 'tr') return electron;
+  }
   return (
     Intl.DateTimeFormat().resolvedOptions().locale ||
     process.env.LANG?.split('.')[0]?.replace('_', '-') ||
